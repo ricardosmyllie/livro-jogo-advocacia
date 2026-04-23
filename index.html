@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Jornada da Dra. Marina</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        #game-container {
+            background: #ffffff;
+            max-width: 650px;
+            width: 100%;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            border-top: 6px solid #1a2a3a;
+        }
+        h1 {
+            color: #1a2a3a;
+            font-size: 1.6em;
+            text-align: center;
+            border-bottom: 2px solid #d4af37;
+            padding-bottom: 10px;
+            margin-top: 0;
+        }
+        #story-text {
+            font-size: 1.15em;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .option-wrapper {
+            position: relative;
+        }
+        input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            cursor: pointer;
+        }
+        .option-label {
+            display: block;
+            padding: 18px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease-in-out;
+            background: #fafafa;
+            font-size: 1.05em;
+        }
+        .option-label:hover {
+            border-color: #d4af37;
+            background: #fffdf5;
+        }
+        input[type="radio"]:checked + .option-label {
+            border-color: #d4af37;
+            background: #fff8dc;
+            font-weight: bold;
+            box-shadow: 0 0 8px rgba(212, 175, 55, 0.3);
+        }
+        #confirm-btn {
+            width: 100%;
+            padding: 16px;
+            background-color: #1a2a3a;
+            color: #ffffff;
+            font-size: 1.2em;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        #confirm-btn:hover {
+            background-color: #2c425c;
+        }
+        #error-msg {
+            color: #d9534f;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: none;
+        }
+        .ending-title {
+            color: #d4af37;
+            font-size: 1.6em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <h1 id="game-title">A Jornada da Dra. Marina</h1>
+    <div id="story-text">Carregando história...</div>
+    
+    <div id="error-msg">Por favor, selecione uma opção para continuar.</div>
+    
+    <div class="options-container" id="options-container">
+        </div>
+
+    <button id="confirm-btn">CONFIRMA</button>
+</div>
+
+<script>
+    const storyData = {
+        // NÍVEL 1
+        start: {
+            text: "A Dra. Marina acaba de receber sua carteira da OAB. Observando seu orçamento apertado, ela precisa decidir como dará os primeiros passos na sua carreira solo. Apareceu uma pequena loja de rua para alugar que cabe no bolso, mas trabalhar em casa também é tentador. Qual será o seu primeiro escritório?",
+            opt1: { text: "Trabalhar em casa: conforto, sem deslocamento, faz seu próprio horário e sem custo extra.", next: "node_A" },
+            opt2: { text: "Alugar a loja: usa a mobília clássica herdada da família e investe numa identidade visual profissional na fachada.", next: "node_B" }
+        },
+        
+        // NÍVEL 2
+        node_A: {
+            text: "No silêncio do seu apartamento, Marina organiza seus livros. O custo de vida está controlado, mas o telefone não toca sozinho. Ela precisa de uma estratégia para prospectar os primeiros clientes sem sair de casa. O que ela faz?",
+            opt1: { text: "Vai ao escritório de um amigo advogado buscar parceria e pedir indicações de casos que ele não quer pegar.", next: "node_Aa" },
+            opt2: { text: "Cria um perfil no Instagram e TikTok, monta um cenário no quarto e começa a produzir conteúdo jurídico.", next: "node_Ab" }
+        },
+        node_B: {
+            text: "A placa dourada na fachada da lojinha ficou linda. Marina se senta em sua poltrona herdada e sente o peso da responsabilidade. O aluguel vai vencer no próximo mês e ela precisa atrair clientes rapidamente. Qual a abordagem?",
+            opt1: { text: "Focar na vizinhança: oferecer um café na calçada e criar um ambiente acolhedor para as pessoas do bairro.", next: "node_Ba" },
+            opt2: { text: "Focar no corporativo: vestir seu melhor terno e frequentar reuniões da associação comercial local em busca de empresários.", next: "node_Bb" }
+        },
+
+        // NÍVEL 3
+        node_Aa: {
+            text: "O amigo indica um caso cabeludo de Direito de Família: uma herança milionária esquecida, cheia de herdeiros brigando. É a chance de Marina fazer um grande honorário. Como ela vai conduzir o caso?",
+            opt1: { text: "Adotar uma postura de litígio agressivo, buscando provas contundentes para aniquilar a oposição no tribunal.", next: "node_Aa1" },
+            opt2: { text: "Tentar a mediação conciliadora, chamando as partes para um acordo que poupe tempo e dinheiro de todos.", next: "node_Aa2" }
+        },
+        node_Ab: {
+            text: "Um dos seus vídeos viraliza e um seguidor envia um caso grave de Direito do Trabalho: assédio moral sistêmico em uma multinacional famosa. Marina tem a faca e o queijo na mão. Qual o próximo passo?",
+            opt1: { text: "Usar a exposição na mídia para pressionar a empresa publicamente antes mesmo de protocolar a ação.", next: "node_Ab1" },
+            opt2: { text: "Agir com sigilo absoluto e foco técnico, preparando uma petição irretocável de 200 páginas.", next: "node_Ab2" }
+        },
+        node_Ba: {
+            text: "Um senhor idoso da vizinhança entra na loja chorando. Ele está sofrendo uma ameaça de despejo injusta do imóvel onde vive há 40 anos (Direito Imobiliário). O prazo para ele sair acaba em 48 horas. Como agir?",
+            opt1: { text: "Correr para o plantão judicial e pedir uma liminar de urgência baseada no risco à saúde do idoso.", next: "node_Ba1" },
+            opt2: { text: "Passar a madrugada investigando os documentos no cartório em busca de um erro fatal no registro do imóvel.", next: "node_Ba2" }
+        },
+        node_Bb: {
+            text: "O networking funcionou. A dona do maior restaurante do bairro a contrata para uma ação de Direito Tributário: o Estado está cobrando uma fortuna em impostos indevidos que podem falir o negócio. Qual a estratégia?",
+            opt1: { text: "Elaborar uma tese jurídica inovadora e arriscada que pode chegar até o STF.", next: "node_Bb1" },
+            opt2: { text: "Negociar de forma pragmática: focar em conseguir um bom parcelamento e redução de multas com o Estado.", next: "node_Bb2" }
+        },
+
+        // NÍVEL 4 (Preparando para os finais)
+        node_Aa1: {
+            text: "O litígio é guerra. Marina reúne provas de desvios e traições na família do cliente. O juiz marca a audiência de instrução. Como ela vai usar essa munição na frente de todos?",
+            opt1: { text: "Expor todos os segredos obscuros da família sem piedade para garantir a vitória absoluta.", next: "final_1" },
+            opt2: { text: "Apresentar as provas apenas sobre o dinheiro desviado, preservando os segredos íntimos.", next: "final_2" }
+        },
+        node_Aa2: {
+            text: "A sala de mediação está tensa. Os herdeiros mal se olham. Marina precisa quebrar o gelo para conseguir o acordo. Qual o tom do seu discurso inicial?",
+            opt1: { text: "Apelar para a memória do falecido e os laços afetivos que os uniam no passado.", next: "final_3" },
+            opt2: { text: "Ser fria e matemática, mostrando quanto eles vão perder em custas judiciais se não houver acordo.", next: "final_4" }
+        },
+        node_Ab1: {
+            text: "Marina está com o celular na mão, pronta para fazer a postagem que vai balançar as estruturas da multinacional. Qual será o foco da campanha na internet?",
+            opt1: { text: "A hashtag #JustiçaParaOCaso, focando na história de superação e dor da vítima.", next: "final_5" },
+            opt2: { text: "A hashtag #BoicoteAMultinacional, focando em atacar e descredibilizar a marca da empresa.", next: "final_6" }
+        },
+        node_Ab2: {
+            text: "A petição técnica está pronta e o sigilo foi mantido. A multinacional, temendo o processo, chama Marina para uma reunião a portas fechadas. O que ela exige?",
+            opt1: { text: "Uma indenização milionária que fará jurisprudência no país inteiro.", next: "final_7" },
+            opt2: { text: "Um acordo financeiro rápido e seguro para resolver a vida do cliente imediatamente.", next: "final_8" }
+        },
+        node_Ba1: {
+            text: "No plantão judicial, o juiz parece cansado e apressado. Marina tem apenas 5 minutos para convencê-lo a assinar a liminar que salvará a casa do idoso. Qual é o argumento principal?",
+            opt1: { text: "Fazer um apelo aos princípios constitucionais da dignidade da pessoa humana e direito à moradia.", next: "final_9" },
+            opt2: { text: "Apontar incisivamente uma falha técnica minúscula, mas letal, no mandado de despejo.", next: "final_10" }
+        },
+        node_Ba2: {
+            text: "A madrugada no cartório rendeu frutos. Marina encontrou uma discrepância grave nos registros de 1980. O que essa discrepância revela?",
+            opt1: { text: "Uma fraude gigantesca envolvendo assinaturas falsificadas pela imobiliária.", next: "final_11" },
+            opt2: { text: "Um direito de usucapião legítimo que nunca havia sido formalizado pelo idoso.", next: "final_12" }
+        },
+        node_Bb1: {
+            text: "A tese inovadora de Marina é brilhante, mas desafia anos de entendimento dos tribunais. O recurso chega às instâncias superiores. Como ela faz a sustentação oral?",
+            opt1: { text: "Um discurso apaixonado sobre como o sistema tributário atual sufoca pequenos empreendedores.", next: "final_13" },
+            opt2: { text: "Uma apresentação estritamente acadêmica, citando doutrinadores estrangeiros e lógica pura.", next: "final_14" }
+        },
+        node_Bb2: {
+            text: "Na mesa com os auditores fiscais do estado, Marina precisa encontrar um meio termo. O restaurante não tem dinheiro em caixa. Qual é a contraproposta dela?",
+            opt1: { text: "Oferecer que o restaurante forneça quentinhas para eventos do Estado como parte do pagamento.", next: "final_15" },
+            opt2: { text: "Pedir um parcelamento tradicional alongado em 120 meses.", next: "final_16" }
+        },
+
+        // OS 16 FINAIS
+        final_1: { title: "Final 1: A Guardiã Implacável", text: "Marina vence de forma esmagadora. Seu nome vira lenda nos corredores do fórum e os honorários são gigantescos. Porém, ela ganha a fama de advogada temida e implacável, afastando clientes que buscam paz.", isEnding: true },
+        final_2: { title: "Final 2: A Lição Amarga", text: "A vitória financeira acontece, mas a contenção de Marina na hora de expor os segredos fez o processo se arrastar por anos. Ela paga suas contas, mas aprende que no tribunal, meias medidas cobram seu preço.", isEnding: true },
+        final_3: { title: "Final 3: A Pacificadora", text: "O apelo emocional funciona! A família se abraça em lágrimas e assina o acordo. Marina recebe seus honorários rapidamente e se torna a advogada referência em mediação na cidade, trabalhando sempre em paz.", isEnding: true },
+        final_4: { title: "Final 4: A Oportunidade Perdida", text: "A frieza dos números ofende a família. Eles decidem que não vão pagar nem o acordo, nem os honorários justos de Marina. Eles contratam outro advogado, deixando Marina com prejuízo e frustração.", isEnding: true },
+        final_5: { title: "Final 5: A Advogada Influenciadora", text: "A campanha a favor da vítima comove o país. A empresa faz um acordo generoso no mesmo dia para evitar danos à imagem. Marina ganha 100 mil seguidores e vira uma advogada-celebridade.", isEnding: true },
+        final_6: { title: "Final 6: O Processo Reverso", text: "O ataque direto à marca revolta a multinacional. Eles não só não cedem, como abrem um processo criminal contra Marina por difamação. Ela passa os próximos anos se defendendo na OAB.", isEnding: true },
+        final_7: { title: "Final 7: A Técnica de Elite", text: "A petição impecável assusta os diretores da multinacional. Marina ganha tudo o que pediu e seu trabalho é tão brilhante que ela é convidada para ser sócia do maior escritório do país.", isEnding: true },
+        final_8: { title: "Final 8: O Esquecimento", text: "O acordo sigiloso resolve o problema do cliente, mas tem cláusulas severas de confidencialidade. Marina ganha um bom dinheiro, mas não pode contar a ninguém. Sua carreira permanece estagnada no anonimato.", isEnding: true },
+        final_9: { title: "Final 9: A Heroína Local", text: "O juiz se comove com a humanidade de Marina e defere a liminar. O idoso fica na casa. A vizinhança faz uma festa e Marina se consagra como a 'Dra. do Povo', nunca mais ficando sem clientes.", isEnding: true },
+        final_10: { title: "Final 10: A Burocracia Vence", text: "O juiz, inflexível, diz que o erro técnico não anula o mérito. A liminar é negada e o idoso perde a casa. Marina sente o golpe duro da justiça cega e repensa sua vocação.", isEnding: true },
+        final_11: { title: "Final 11: A Detetive Jurídica", text: "A descoberta da fraude anula o despejo e resulta em uma indenização milionária contra a imobiliária. Marina descobre uma nova paixão por investigações complexas e muda o foco do seu escritório.", isEnding: true },
+        final_12: { title: "Final 12: O Beco Sem Saída", text: "O usucapião, embora legítimo, exigia testemunhas que já faleceram. Marina esgota todas as suas energias e recursos num caso impossível, terminando o mês com o aluguel da loja atrasado.", isEnding: true },
+        final_13: { title: "Final 13: A Jurista Visionária", text: "O discurso emocionado ecoa no STF. A tese é aceita, alterando a jurisprudência nacional. Marina se torna uma doutrinadora famosa, escreve livros e é aplaudida nos tribunais superiores.", isEnding: true },
+        final_14: { title: "Final 14: A Aposta Arriscada", text: "Os ministros acham a tese acadêmica demais e desconectada da realidade. O recurso é negado. A dona do restaurante vai à falência e Marina fica com o nome manchado no meio corporativo local.", isEnding: true },
+        final_15: { title: "Final 15: A Gestora de Crises", text: "A criatividade na negociação encanta os fiscais. O acordo é firmado, o restaurante é salvo e Marina é contratada como conselheira jurídica fixa (compliance) para grandes empresas da região.", isEnding: true },
+        final_16: { title: "Final 16: A Escolha Comum", text: "O parcelamento longo é aceito. É uma vitória sem brilho: a empresa passará anos pagando, e Marina recebe seus honorários em parcelas pequenas. Ela sobrevive na profissão, mas a rotina se torna monótona.", isEnding: true }
+    };
+
+    let currentNode = "start";
+    
+    const storyText = document.getElementById("story-text");
+    const optionsContainer = document.getElementById("options-container");
+    const confirmBtn = document.getElementById("confirm-btn");
+    const errorMsg = document.getElementById("error-msg");
+    const gameTitle = document.getElementById("game-title");
+
+    function renderNode(nodeId) {
+        const node = storyData[nodeId];
+        errorMsg.style.display = "none";
+        optionsContainer.innerHTML = "";
+        
+        if (node.isEnding) {
+            gameTitle.innerText = "Veredito Final";
+            storyText.innerHTML = `<div class="ending-title">${node.title}</div>${node.text}`;
+            confirmBtn.innerText = "JOGAR NOVAMENTE";
+            confirmBtn.onclick = () => {
+                currentNode = "start";
+                gameTitle.innerText = "A Jornada da Dra. Marina";
+                confirmBtn.innerText = "CONFIRMA";
+                renderNode(currentNode);
+            };
+        } else {
+            storyText.innerText = node.text;
+            
+            // Criar Opção 1
+            const wrapper1 = document.createElement("div");
+            wrapper1.className = "option-wrapper";
+            wrapper1.innerHTML = `
+                <input type="radio" name="choice" id="opt1" value="${node.opt1.next}">
+                <label class="option-label" for="opt1">A) ${node.opt1.text}</label>
+            `;
+            
+            // Criar Opção 2
+            const wrapper2 = document.createElement("div");
+            wrapper2.className = "option-wrapper";
+            wrapper2.innerHTML = `
+                <input type="radio" name="choice" id="opt2" value="${node.opt2.next}">
+                <label class="option-label" for="opt2">B) ${node.opt2.text}</label>
+            `;
+            
+            optionsContainer.appendChild(wrapper1);
+            optionsContainer.appendChild(wrapper2);
+            
+            confirmBtn.onclick = () => {
+                const selectedOption = document.querySelector('input[name="choice"]:checked');
+                if (selectedOption) {
+                    currentNode = selectedOption.value;
+                    renderNode(currentNode);
+                } else {
+                    errorMsg.style.display = "block";
+                }
+            };
+        }
+    }
+
+    // Inicializar o jogo
+    renderNode(currentNode);
+
+</script>
+</body>
+</html>
